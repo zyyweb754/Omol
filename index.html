@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QRIS Dinamis Generator</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #1e90ff, #0a74da);
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      width: 90%;
+      max-width: 420px;
+    }
+    h2 {
+      margin-bottom: 20px;
+      color: #fff;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #00a8ff;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #0097e6;
+    }
+    img {
+      margin-top: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      max-width: 250px;
+    }
+    .footer {
+      margin-top: 15px;
+      font-size: 13px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>QRIS Dinamis Generator</h2>
+    <form id="qrisForm">
+      <input type="number" id="amount" placeholder="Masukkan nominal (contoh: 10000)" required>
+      <button type="submit">Generate QRIS</button>
+    </form>
+    <div id="result"></div>
+    <div class="footer">Dibuat dengan 💙 oleh zyy</div>
+  </div>
+
+  <script>
+    document.getElementById('qrisForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const amount = document.getElementById('amount').value;
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = '⏳ Membuat QRIS...';
+
+      try {
+        const payload = {
+          amount: amount,
+          qris_statis: "00020101021126570011ID.DANA.WWW011893600915389548404702098954840470303UMI51440014ID.CO.QRIS.WWW0215ID10254121871440303UMI5204549953033605802ID5925Toko kelontong zyy market6015Kabupaten Klate610557454630456BF"
+        };
+
+        const res = await fetch("api.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data && data.qris_image) {
+          resultDiv.innerHTML = `
+            <h3>QRIS Rp ${amount}</h3>
+            <img src="data:image/png;base64,${data.qris_image}" alt="QRIS">
+          `;
+        } else if (data && data.qris_url) {
+          resultDiv.innerHTML = `
+            <h3>QRIS Rp ${amount}</h3>
+            <img src="${data.qris_url}" alt="QRIS">
+          `;
+        } else {
+          resultDiv.innerHTML = "❌ Gagal buat QRIS. Coba lagi.";
+        }
+      } catch (err) {
+        console.error(err);
+        resultDiv.innerHTML = "⚠️ Error koneksi ke server.";
+      }
+    });
+  </script>
+</body>
+</html>
